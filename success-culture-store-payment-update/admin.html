@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Success Culture Store Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body{font-family:Inter,system-ui,sans-serif;background:#f5f5f5;margin:0;color:#111827}
+    .wrap{width:min(980px,calc(100% - 24px));margin:24px auto}
+    .card{background:#fff;border-radius:18px;padding:18px;box-shadow:0 10px 24px rgba(0,0,0,.08);margin-bottom:18px}
+    h1{margin:0 0 14px}
+    form{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    input,textarea,button{font:inherit;padding:12px;border-radius:12px;border:1px solid #e5e7eb}
+    textarea{grid-column:1/-1;min-height:100px}
+    button{background:#f68b1e;color:#fff;border:none;font-weight:700;cursor:pointer}
+    .full{grid-column:1/-1}
+    .row{display:grid;grid-template-columns:100px 1fr auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid #e5e7eb}
+    img{width:100px;height:80px;object-fit:cover;border-radius:12px}
+    .actions{display:flex;gap:8px}
+    .secondary{background:#111827}
+    .danger{background:#b91c1c}
+    @media (max-width:720px){form,.row{grid-template-columns:1fr} img{width:100%;height:220px}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1>Admin</h1>
+      <p><a href="index.html">← Back to Store</a></p>
+    </div>
+    <div class="card">
+      <form id="adminForm">
+        <input id="name" placeholder="Product name" required>
+        <input id="category" placeholder="Category" required>
+        <input id="price" type="number" placeholder="Price" required>
+        <input id="image" placeholder="Image path e.g. assets/pulpit-a.jpeg" required>
+        <input id="stock" placeholder="Stock text" value="In stock" required>
+        <input id="editId" type="hidden">
+        <textarea id="desc" placeholder="Description" required></textarea>
+        <button class="full" type="submit">Save Product</button>
+      </form>
+    </div>
+    <div class="card">
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px">
+        <button class="secondary" id="resetBtn" type="button">Reset to New Pulpit Images</button>
+        <button class="danger" id="clearCartBtn" type="button">Clear Cart</button>
+      </div>
+      <div id="list"></div>
+    </div>
+  </div>
+  <script>
+    const defaults = [{"id": 1, "name": "Stainless Twin-Leg Acrylic Pulpit", "category": "Acrylic", "price": 320000, "image": "assets/pulpit-a.jpeg", "stock": "In stock", "desc": "Elegant clear acrylic pulpit with polished stainless twin-leg support and square base."}, {"id": 2, "name": "Red Curved Pulpit Set", "category": "Red", "price": 360000, "image": "assets/pulpit-b.jpeg", "stock": "In stock", "desc": "Bold red pulpit with matching side table, ideal for church and event stages."}, {"id": 3, "name": "Gold Worship Center Combo", "category": "Gold", "price": 395000, "image": "assets/pulpit-c.jpeg", "stock": "In stock", "desc": "Premium gold-finish pulpit and side table designed for worship platforms."}, {"id": 4, "name": "White Modern Podium Set", "category": "White", "price": 280000, "image": "assets/pulpit-d.jpeg", "stock": "In stock", "desc": "Clean white podium and side table set with smooth modern finish."}, {"id": 5, "name": "White Curved Pulpit Duo", "category": "White", "price": 290000, "image": "assets/pulpit-e.jpeg", "stock": "In stock", "desc": "Elegant curved white pulpit with matching round side table."}, {"id": 6, "name": "Stage White Elegant Set", "category": "Combo", "price": 300000, "image": "assets/pulpit-f.jpeg", "stock": "In stock", "desc": "Refined white stage pulpit set built for conferences and church programs."}, {"id": 7, "name": "Chrome Acrylic Stage Pulpit", "category": "Metal", "price": 410000, "image": "assets/pulpit-g.jpeg", "stock": "In stock", "desc": "Chrome acrylic pulpit shown in live use, designed for premium stage presence."}, {"id": 8, "name": "Gold Acrylic Platform Set", "category": "Gold", "price": 400000, "image": "assets/pulpit-h.jpeg", "stock": "In stock", "desc": "Transparent acrylic tops with gold-finish base for a luxury worship setup."}, {"id": 9, "name": "Office Acrylic Lectern Set", "category": "Acrylic", "price": 250000, "image": "assets/pulpit-i.jpeg", "stock": "In stock", "desc": "Compact acrylic lectern with side table suitable for office and studio use."}, {"id": 10, "name": "Cityscape Acrylic Pulpit Set", "category": "Acrylic", "price": 330000, "image": "assets/pulpit-j.jpeg", "stock": "In stock", "desc": "Modern acrylic pulpit with matching side table and elegant black base."}, {"id": 11, "name": "Premium Grey Curved Pulpit", "category": "Metal", "price": 430000, "image": "assets/pulpit-k.jpeg", "stock": "In stock", "desc": "Contemporary grey curved pulpit with platform shelf and matching side table."}, {"id": 12, "name": "Gold Curved Speaker Pulpit", "category": "Gold", "price": 415000, "image": "assets/pulpit-l.jpeg", "stock": "In stock", "desc": "Curved gold speaker pulpit with acrylic top, perfect for church ministrations."}];
+    localStorage.setItem('scs_products_version', 'new-pulpits-v3');
+    const getProducts = () => JSON.parse(localStorage.getItem('scs_products') || JSON.stringify(defaults));
+    const saveProducts = (items) => localStorage.setItem('scs_products', JSON.stringify(items));
+    const list = document.getElementById('list');
+    const form = document.getElementById('adminForm');
+    function render(){
+      const items = getProducts();
+      list.innerHTML = items.map(item => `
+        <div class="row">
+          <img src="${item.image}" alt="${item.name}">
+          <div><strong>${item.name}</strong><div>${item.category} • ₦${item.price.toLocaleString()}</div><div>${item.stock}</div><div style="color:#6b7280">${item.desc}</div></div>
+          <div class="actions"><button type="button" onclick="editProduct(${item.id})">Edit</button><button type="button" class="danger" onclick="deleteProduct(${item.id})">Delete</button></div>
+        </div>
+      `).join('');
+    }
+    function editProduct(id){ const item = getProducts().find(x => x.id === id); if(!item) return; name.value=item.name; category.value=item.category; price.value=item.price; image.value=item.image; stock.value=item.stock; desc.value=item.desc; editId.value=item.id; window.scrollTo({top:0,behavior:'smooth'}); }
+    function deleteProduct(id){ saveProducts(getProducts().filter(x => x.id !== id)); render(); }
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const items = getProducts();
+      const payload = { id: editId.value ? Number(editId.value) : Date.now(), name:name.value.trim(), category:category.value.trim(), price:Number(price.value), image:image.value.trim(), stock:stock.value.trim(), desc:desc.value.trim() };
+      const idx = items.findIndex(x => x.id === payload.id);
+      if(idx >= 0) items[idx] = payload; else items.unshift(payload);
+      saveProducts(items); form.reset(); stock.value='In stock'; editId.value=''; render();
+    });
+    resetBtn.addEventListener('click', () => {
+      localStorage.setItem('scs_products', JSON.stringify(defaults));
+      localStorage.setItem('scs_products_version', 'new-pulpits-v3');
+      render();
+      alert('Products reset to the new pulpit images.');
+    });
+    clearCartBtn.addEventListener('click', () => { localStorage.removeItem('scs_cart'); alert('Cart cleared'); });
+    render();
+  </script>
+</body>
+</html>
